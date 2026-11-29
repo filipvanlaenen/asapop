@@ -407,8 +407,8 @@ public class Scraper {
     }
 
     private FieldworkPeriod parseFieldwordPeriod(final String fragment, final String defaultYear) {
-        Pattern pattern = Pattern
-                .compile("((\\d{1,2})(\\s+([A-Za-z]{3}))?\\s*[–-]\\s*)?(\\d{1,2})\\s+([A-Za-z]{3})(\\s+(\\d{4}))?");
+        Pattern pattern =
+                Pattern.compile("((\\d{1,2})(\\s+([A-Za-z]+))?\\s*[–-]\\s*)?(\\d{1,2})\\s+([A-Za-z]+)(\\s+(\\d{4}))?");
         Matcher matcher = pattern.matcher(fragment);
         if (matcher.matches()) {
             String startDay = matcher.group(2);
@@ -425,14 +425,14 @@ public class Scraper {
             if (year == null) {
                 year = defaultYear;
             }
-            String startDateStr = startDay + " " + startMonth + " " + year;
-            String endDateStr = endDay + " " + endMonth + " " + year;
+            String startDateStr = startDay + " " + startMonth.substring(0, 3) + " " + year;
+            String endDateStr = endDay + " " + endMonth.substring(0, 3) + " " + year;
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
             LocalDate startDate = LocalDate.parse(startDateStr, formatter);
             LocalDate endDate = LocalDate.parse(endDateStr, formatter);
             return new FieldworkPeriod(DateMonthOrYear.of(startDate), DateMonthOrYear.of(endDate));
         } else {
-            Pattern pattern2 = Pattern.compile("\\?\\s*[–-]\\s*(\\d{1,2})\\s+([A-Za-z]{3})(\\s+(\\d{4}))?");
+            Pattern pattern2 = Pattern.compile("\\?\\s*[–-]\\s*(\\d{1,2})\\s+([A-Za-z]+)(\\s+(\\d{4}))?");
             Matcher matcher2 = pattern2.matcher(fragment);
             if (matcher2.matches()) {
                 String endDay = matcher2.group(1);
@@ -441,14 +441,14 @@ public class Scraper {
                 if (year == null) {
                     year = defaultYear;
                 }
-                String endDateStr = endDay + " " + endMonth + " " + year;
+                String endDateStr = endDay + " " + endMonth.substring(0, 3) + " " + year;
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
                 LocalDate endDate = LocalDate.parse(endDateStr, formatter);
                 return new FieldworkPeriod(null, DateMonthOrYear.of(endDate));
             } else {
                 String text = fragment.replaceAll("Mid[–-]", "").replaceAll("Late[–-]", "");
                 Pattern monthPattern =
-                        Pattern.compile("((([A-Za-z]{3})(\\s+(\\d{4}))?)?\\s*[–-]\\s*)?([A-Za-z]{3})(\\s+(\\d{4}))?");
+                        Pattern.compile("((([A-Za-z]+)(\\s+(\\d{4}))?)?\\s*[–-]\\s*)?([A-Za-z]+)(\\s+(\\d{4}))?");
                 Matcher monthMatcher = monthPattern.matcher(text);
                 if (monthMatcher.matches()) {
                     String startMonth = monthMatcher.group(3);
@@ -464,8 +464,8 @@ public class Scraper {
                     if (startYear == null) {
                         startYear = year;
                     }
-                    String startDateStr = startMonth + " " + startYear;
-                    String endDateStr = endMonth + " " + year;
+                    String startDateStr = startMonth.substring(0, 3) + " " + startYear;
+                    String endDateStr = endMonth.substring(0, 3) + " " + year;
                     DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH);
                     YearMonth startDate = YearMonth.parse(startDateStr, formatter);
                     YearMonth endDate = YearMonth.parse(endDateStr, formatter);

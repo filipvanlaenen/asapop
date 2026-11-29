@@ -110,13 +110,16 @@ class Cell {
             fragment = fragment.substring(Scraper.findFirstOccurrenceOf(fragment, 0, GREATER_THAN_PATTERN) + 1,
                     fragment.length() - 5);
             fragment = removeTagsButKeepContent(fragment, "a");
+            fragment = removeTagsButKeepContent(fragment, "abbr");
             fragment = removeTagsButKeepContent(fragment, "b");
             fragment = replaceTags(fragment, "br", "\n");
             fragment = removeTagsButKeepContent(fragment, "div");
+            fragment = removeTagsButKeepContent(fragment, "i");
             fragment = removeTags(fragment, "img");
             fragment = removeTags(fragment, "link");
             fragment = removeTagsButKeepContent(fragment, "small");
             fragment = removeTagsButKeepContent(fragment, "span");
+            fragment = removeTagsWithContent(fragment, "style");
             fragment = removeTagsWithContent(fragment, "sup");
             fragment = removeTags(fragment, "wbr");
             displayText = fragment.trim();
