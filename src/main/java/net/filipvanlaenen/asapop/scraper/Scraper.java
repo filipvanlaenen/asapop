@@ -311,7 +311,7 @@ public class Scraper {
                         }
                     } else if ("fieldworkPeriod".equals(columnType)) {
                         if (!cell.isEmpty()) {
-                            String fieldwordPeriod = cell.getFlatDisplayText();
+                            String fieldwordPeriod = cell.getFlatDisplayText().split(":")[0];
                             Laconic.LOGGER.logMessage("Parsing the fieldwork period text “%s”.", fieldwordPeriod,
                                     parseCellToken);
                             FieldworkPeriod period = parseFieldwordPeriod(fieldwordPeriod, defaultYearString);
