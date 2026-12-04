@@ -122,7 +122,7 @@ class Cell {
             fragment = removeTagsWithContent(fragment, "style");
             fragment = removeTagsWithContent(fragment, "sup");
             fragment = removeTags(fragment, "wbr");
-            displayText = fragment.trim();
+            displayText = fragment.replaceAll("&amp;", "&").trim();
         }
         return displayText;
     }
