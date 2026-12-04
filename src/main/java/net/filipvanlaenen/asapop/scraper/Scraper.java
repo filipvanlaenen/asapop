@@ -534,12 +534,13 @@ public class Scraper {
             Laconic.LOGGER.logError("Does not contain %d table(s) in the specified section.", n, scrapeToken);
             return fragment;
         }
-        int j = getStartOfEndTagPattern(fragment, "table");
-        if (j == -1) {
+        fragment = fragment.substring(i);
+        i = getStartOfEndTagPattern(fragment, "table");
+        if (i == -1) {
             Laconic.LOGGER.logError("Broken table in the specified section.", n, scrapeToken);
             return fragment;
         }
-        return fragment.substring(i, j + 8);
+        return fragment.substring(0, i + 8);
     }
 
     private String reduceByHeader(String fragment, String headerContent, String tag, final Token scrapeToken) {
