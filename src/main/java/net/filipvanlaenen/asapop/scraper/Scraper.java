@@ -327,11 +327,18 @@ public class Scraper {
                         }
                     } else if ("sampleSize".equals(columnType)) {
                         if (!cell.isEmpty()) {
-                            sampleSize = cell.getFlatDisplayText().replaceAll(",", "");
+                            sampleSize = cell.getFlatDisplayText().replaceAll(",", "").replaceAll("\\.", "");
+                        }
+                    } else if ("excluded".equals(columnType)) {
+                        if (!cell.isEmpty()) {
+                            excluded = cell.getFlatDisplayText();
+                            if (excluded.contains("–")) {
+                                excluded = excluded.split("–")[1];
+                            }
                         }
                     } else if ("turnout".equals(columnType)) {
                         if (!cell.isEmpty()) {
-                            String turnout = cell.getFlatDisplayText().replaceAll(",", "").split("–")[0];
+                            String turnout = cell.getFlatDisplayText().split("–")[0];
                             double t = Double.parseDouble(turnout);
                             excluded = String.format(Locale.US, "%.1f", 100D - t);
                         }
@@ -391,9 +398,7 @@ public class Scraper {
                 }
             }
         }
-        if (scrapeConfigurationError)
-
-        {
+        if (scrapeConfigurationError) {
             if (unmatched == 0) {
                 return "Scrape configuration error.";
             } else {
