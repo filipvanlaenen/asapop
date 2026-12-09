@@ -154,12 +154,21 @@ class Cell {
     String getImage() {
         if (image == null) {
             OrderedCollection<String> images = Scraper.extractEmptyTags(content, "img");
-            Pattern pattern = Pattern.compile(Pattern.quote("resource=\"https://en.wikipedia.org/wiki/File:") + "([^"
-                    + Pattern.quote("\"") + "]+)" + Pattern.quote("\""), Pattern.CASE_INSENSITIVE);
+            Pattern patternWithDoubleQuotes =
+                    Pattern.compile(Pattern.quote("resource=\"https://en.wikipedia.org/wiki/File:") + "([^"
+                            + Pattern.quote("\"") + "]+)" + Pattern.quote("\""), Pattern.CASE_INSENSITIVE);
+            Pattern patternWithSingleQuotes =
+                    Pattern.compile(Pattern.quote("resource='https://en.wikipedia.org/wiki/File:") + "([^"
+                            + Pattern.quote("'") + "]+)" + Pattern.quote("'"), Pattern.CASE_INSENSITIVE);
             for (String img : images) {
-                Matcher matcher = pattern.matcher(img);
-                if (matcher.find()) {
-                    image = matcher.group(1);
+                Matcher matcherWithDoubleQuotes = patternWithDoubleQuotes.matcher(img);
+                if (matcherWithDoubleQuotes.find()) {
+                    image = matcherWithDoubleQuotes.group(1);
+                } else {
+                    Matcher matcherWithSingleQuotes = patternWithSingleQuotes.matcher(img);
+                    if (matcherWithSingleQuotes.find()) {
+                        image = matcherWithSingleQuotes.group(1);
+                    }
                 }
             }
         }
