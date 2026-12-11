@@ -50,11 +50,24 @@ public class Scraper {
     }
 
     private final static Pattern GREATER_THAN_PATTERN = Pattern.compile(Pattern.quote(">"));
+    private final static Pattern IS_DOUBLE_STRING = Pattern.compile("\\d+(" + Pattern.quote(".") + "\\d+)?");
     public static final String ALL_OK = "Found no unmatched polls or unparsed rows.";
     private final String page;
 
     public Scraper(String page) {
         this.page = page;
+    }
+
+    private static String addDoubleStrings(final String ds1, final String ds2) {
+        double d1 = Double.parseDouble(ds1);
+        double d2 = Double.parseDouble(ds2);
+        return String.format(Locale.US, "%.1f", d1 + d2);
+    }
+
+    private static boolean areDoubleStrings(final String ds1, final String ds2) {
+        Matcher m1 = IS_DOUBLE_STRING.matcher(ds1);
+        Matcher m2 = IS_DOUBLE_STRING.matcher(ds2);
+        return m1.matches() && m2.matches();
     }
 
     public static boolean containsHeaderWithText(final String page, final String text) {
@@ -375,7 +388,16 @@ public class Scraper {
                         }
                     } else if ("noResponses".equals(columnType)) {
                         if (!cell.isEmpty()) {
-                            noResponses = cell.getFlatDisplayText();
+                            String nr = cell.getFlatDisplayText();
+                            if (noResponses == null) {
+                                noResponses = nr;
+                            } else {
+                                if (areDoubleStrings(noResponses, nr)) {
+                                    noResponses = addDoubleStrings(noResponses, nr);
+                                } else {
+                                    noResponses = noResponses + "+" + nr;
+                                }
+                            }
                         }
                     }
                     j++;
