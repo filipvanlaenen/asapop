@@ -14,7 +14,7 @@ import net.filipvanlaenen.asapop.model.DateMonthOrYear;
 import net.filipvanlaenen.asapop.model.ElectoralList;
 import net.filipvanlaenen.asapop.parser.RichOpinionPollsFile;
 import net.filipvanlaenen.asapop.yaml.scrapeconfiguration.ColumnConfiguration;
-import net.filipvanlaenen.asapop.yaml.scrapeconfiguration.PollingFirmAliases;
+import net.filipvanlaenen.asapop.yaml.scrapeconfiguration.Aliases;
 import net.filipvanlaenen.asapop.yaml.scrapeconfiguration.TableConfiguration;
 import net.filipvanlaenen.kolektoj.Collection;
 import net.filipvanlaenen.kolektoj.Map;
@@ -230,10 +230,19 @@ public class Scraper {
         }
         ModifiableMap<String, String> pollingFirmAliases = ModifiableMap.empty();
         if (tableConfiguration.getPollingFirmAliases() != null) {
-            PollingFirmAliases[] aliases = tableConfiguration.getPollingFirmAliases();
-            for (PollingFirmAliases a : aliases) {
+            Aliases[] aliases = tableConfiguration.getPollingFirmAliases();
+            for (Aliases a : aliases) {
                 for (String s : a.getAliases()) {
                     pollingFirmAliases.add(s, a.getName());
+                }
+            }
+        }
+        ModifiableMap<String, String> commissionerAliases = ModifiableMap.empty();
+        if (tableConfiguration.getCommissionerAliases() != null) {
+            Aliases[] aliases = tableConfiguration.getCommissionerAliases();
+            for (Aliases a : aliases) {
+                for (String s : a.getAliases()) {
+                    commissionerAliases.add(s, a.getName());
                 }
             }
         }
@@ -258,7 +267,8 @@ public class Scraper {
         OrderedCollection<ColumnConfiguration> columns = OrderedCollection.of(tableConfiguration.getColumns());
         int pollingFirmIndex = 0;
         for (int i = 0; i < columns.size(); i++) {
-            if (Collection.of("pollingFirm", "pollingFirmAndCommissioner").contains(columns.getAt(i).getColumnType())) {
+            if (Collection.of("pollingFirm", "pollingFirmAndCommissioner", "commissionerAndPollingFirm")
+                    .contains(columns.getAt(i).getColumnType())) {
                 pollingFirmIndex = i;
             }
         }
@@ -321,6 +331,32 @@ public class Scraper {
                             pollingFirm = pollingFirmAliases.get(pollingFirm);
                             Laconic.LOGGER.logMessage("Converted the alias of the polling firm to the name “%s”.",
                                     pollingFirm, parseCellToken);
+                        }
+                        if (commissionerAliases.containsKey(commissioner)) {
+                            commissioner = commissionerAliases.get(commissioner);
+                            Laconic.LOGGER.logMessage("Converted the alias of the commissioner to the name “%s”.",
+                                    commissioner, parseCellToken);
+                        }
+                    } else if ("commissionerAndPollingFirm".equals(columnType)) {
+                        String commissionerAndPollingFirm = cell.getFlatDisplayText();
+                        if (commissionerAndPollingFirm.contains(cc.getSeparator())) {
+                            String[] r = commissionerAndPollingFirm.split(Pattern.quote(cc.getSeparator()));
+                            commissioner = r[0];
+                            pollingFirm = r[1];
+                        } else {
+                            pollingFirm = commissionerAndPollingFirm;
+                        }
+                        Laconic.LOGGER.logMessage("Found the name “%s” for the polling firm.", pollingFirm,
+                                parseCellToken);
+                        if (pollingFirmAliases.containsKey(pollingFirm)) {
+                            pollingFirm = pollingFirmAliases.get(pollingFirm);
+                            Laconic.LOGGER.logMessage("Converted the alias of the polling firm to the name “%s”.",
+                                    pollingFirm, parseCellToken);
+                        }
+                        if (commissionerAliases.containsKey(commissioner)) {
+                            commissioner = commissionerAliases.get(commissioner);
+                            Laconic.LOGGER.logMessage("Converted the alias of the commissioner to the name “%s”.",
+                                    commissioner, parseCellToken);
                         }
                     } else if ("fieldworkPeriod".equals(columnType)) {
                         if (!cell.isEmpty()) {

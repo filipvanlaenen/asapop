@@ -1,6 +1,6 @@
 package net.filipvanlaenen.asapop.yaml.scrapeconfiguration;
 
-public class PollingFirmAliases {
+public class Aliases {
     private String[] aliases;
     private String name;
 

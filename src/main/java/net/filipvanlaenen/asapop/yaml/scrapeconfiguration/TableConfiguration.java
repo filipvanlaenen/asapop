@@ -2,6 +2,7 @@ package net.filipvanlaenen.asapop.yaml.scrapeconfiguration;
 
 public class TableConfiguration {
     private ColumnConfiguration[] columns;
+    private Aliases[] commissionerAliases;
     private Integer defaultYear;
     private String[] excludedPollingFirms;
     private Integer footRows;
@@ -11,13 +12,17 @@ public class TableConfiguration {
     private String h4Content;
     private String h5Content;
     private Integer headRows;
-    private PollingFirmAliases[] pollingFirmAliases;
+    private Aliases[] aliases;
     private String scope;
     private Integer tableIndex;
     private UnreconciledPoll[] unreconciledPoll;
 
     public ColumnConfiguration[] getColumns() {
         return columns;
+    }
+
+    public Aliases[] getCommissionerAliases() {
+        return commissionerAliases;
     }
 
     public Integer getDefaultYear() {
@@ -56,8 +61,8 @@ public class TableConfiguration {
         return headRows;
     }
 
-    public PollingFirmAliases[] getPollingFirmAliases() {
-        return pollingFirmAliases;
+    public Aliases[] getPollingFirmAliases() {
+        return aliases;
     }
 
     public String getScope() {
@@ -74,6 +79,10 @@ public class TableConfiguration {
 
     public void setColumns(final ColumnConfiguration[] columns) {
         this.columns = columns;
+    }
+
+    public void setCommissionerAliases(final Aliases[] commissionerAliases) {
+        this.commissionerAliases = commissionerAliases;
     }
 
     public void setDefaultYear(final Integer defaultYear) {
@@ -112,8 +121,8 @@ public class TableConfiguration {
         this.headRows = headRows;
     }
 
-    public void setPollingFirmAliases(final PollingFirmAliases[] pollingFirmAliases) {
-        this.pollingFirmAliases = pollingFirmAliases;
+    public void setPollingFirmAliases(final Aliases[] pollingFirmAliases) {
+        this.aliases = pollingFirmAliases;
     }
 
     public void setScope(final String scope) {
