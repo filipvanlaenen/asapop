@@ -289,7 +289,8 @@ public class Scraper {
             boolean allResultValuesIdentical = true;
             Cell lastResultValueCell = null;
             Map<Integer, Cell> row = cells.get(i);
-            if (!row.isEmpty() && !row.get(pollingFirmIndex).getFlatDisplayText().toLowerCase().contains("election")) {
+            if (!row.isEmpty() && row.containsKey(pollingFirmIndex)
+                    && !row.get(pollingFirmIndex).getFlatDisplayText().toLowerCase().contains("election")) {
                 String commissioner = null;
                 String pollingFirm = null;
                 DateMonthOrYear startDate = null;
@@ -358,6 +359,17 @@ public class Scraper {
                             Laconic.LOGGER.logMessage("Converted the alias of the commissioner to the name “%s”.",
                                     commissioner, parseCellToken);
                         }
+                    } else if ("commissioner".equals(columnType)) {
+                        if (!cell.isEmpty()) {
+                            commissioner = cell.getFlatDisplayText();
+                            Laconic.LOGGER.logMessage("Found the name “%s” for the commissioner.", commissioner,
+                                    parseCellToken);
+                            if (commissionerAliases.containsKey(commissioner)) {
+                                commissioner = commissionerAliases.get(commissioner);
+                                Laconic.LOGGER.logMessage("Converted the alias of the commissioner to the name “%s”.",
+                                        commissioner, parseCellToken);
+                            }
+                        }
                     } else if ("fieldworkPeriod".equals(columnType)) {
                         if (!cell.isEmpty()) {
                             String fieldwordPeriod = cell.getFlatDisplayText().split(":")[0];
@@ -410,6 +422,7 @@ public class Scraper {
                                     ElectoralList.get(Set.of(cc.getResultKeys().split("\\+"))));
                             String resultValue = firstLineOfResultsOnly ? cell.getFirstLineOfDisplayText()
                                     : cell.getFlatDisplayText();
+                            resultValue.replace("%", "");
                             if (!"?".equals(resultValue)) {
                                 results.add(lastKey, resultValue);
                                 remainingColSpan = cell.getColspan() - 1;
@@ -509,7 +522,7 @@ public class Scraper {
                 LocalDate endDate = LocalDate.parse(endDateStr, formatter);
                 return new FieldworkPeriod(null, DateMonthOrYear.of(endDate));
             } else {
-                String text = fragment.replaceAll("Mid[–-]", "").replaceAll("Late[–-]", "");
+                String text = fragment.replaceAll("Mid[–\\- ]", "").replaceAll("Late[–\\- ]", "");
                 Pattern monthPattern =
                         Pattern.compile("((([A-Za-z]+)(\\s+(\\d{4}))?)?\\s*[–-]\\s*)?([A-Za-z]+)(\\s+(\\d{4}))?");
                 Matcher monthMatcher = monthPattern.matcher(text);

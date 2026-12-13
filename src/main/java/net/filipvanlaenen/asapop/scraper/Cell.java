@@ -101,7 +101,7 @@ class Cell {
      */
     String getDisplayText() {
         if (displayText == null) {
-            String fragment = content;
+            String fragment = content.replaceAll("(?s)<!--.*?-->", "");
             String newFragment = fragment.replaceAll(GREATER_THAN_IN_SINGLE_QUOTE_XML_ARGUMENT, "$1&gt;$2");
             while (!newFragment.equals(fragment)) {
                 fragment = newFragment;
@@ -122,7 +122,7 @@ class Cell {
             fragment = removeTagsWithContent(fragment, "style");
             fragment = removeTagsWithContent(fragment, "sup");
             fragment = removeTags(fragment, "wbr");
-            displayText = fragment.replaceAll("&amp;", "&").trim();
+            displayText = fragment.replaceAll("\\h", " ").replaceAll("&amp;", "&").trim();
         }
         return displayText;
     }
