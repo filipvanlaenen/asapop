@@ -390,13 +390,27 @@ public class Scraper {
                             String fieldwordPeriod = cell.getFlatDisplayText().split(":")[0];
                             Laconic.LOGGER.logMessage("Parsing the fieldwork period text “%s”.", fieldwordPeriod,
                                     parseCellToken);
-                            FieldworkPeriod period = parseFieldwordPeriod(fieldwordPeriod, defaultYearString);
+                            FieldworkPeriod period = parseFieldworkPeriod(fieldwordPeriod, defaultYearString);
                             if (period == null) {
                                 Laconic.LOGGER.logError("Could not extract a fieldwork period.", parseCellToken);
                                 scrapeConfigurationError = true;
                             } else {
-                                startDate = period.startDate;
+                                startDate = period.startDate();
                                 endDate = period.endDate();
+                                Laconic.LOGGER.logMessage("Found %s for the fieldwork end date.", endDate.toString(),
+                                        parseCellToken);
+                            }
+                        }
+                    } else if ("fieldworkEnd".equals(columnType)) {
+                        if (!cell.isEmpty()) {
+                            String fieldwordEnd = cell.getFlatDisplayText().split(":")[0];
+                            Laconic.LOGGER.logMessage("Parsing the fieldwork end text “%s”.", fieldwordEnd,
+                                    parseCellToken);
+                            endDate = parseFieldworkEnd(fieldwordEnd, defaultYearString);
+                            if (endDate == null) {
+                                Laconic.LOGGER.logError("Could not extract a fieldwork end.", parseCellToken);
+                                scrapeConfigurationError = true;
+                            } else {
                                 Laconic.LOGGER.logMessage("Found %s for the fieldwork end date.", endDate.toString(),
                                         parseCellToken);
                             }
@@ -516,7 +530,40 @@ public class Scraper {
         }
     }
 
-    private FieldworkPeriod parseFieldwordPeriod(final String fragment, final String defaultYear) {
+    private DateMonthOrYear parseFieldworkEnd(final String fragment, final String defaultYear) {
+        Pattern pattern = Pattern.compile("(\\d{1,2})\\s+([A-Za-z]+)(\\s+(\\d{4}))?");
+        Matcher matcher = pattern.matcher(fragment);
+        if (matcher.matches()) {
+            String endDay = matcher.group(1);
+            String endMonth = matcher.group(2);
+            String year = matcher.group(4);
+            if (year == null) {
+                year = defaultYear;
+            }
+            String endDateStr = endDay + " " + endMonth.substring(0, 3) + " " + year;
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
+            LocalDate endDate = LocalDate.parse(endDateStr, formatter);
+            return DateMonthOrYear.of(endDate);
+        } else {
+            Pattern pattern2 = Pattern.compile("([A-Za-z]+)\\s+(\\d{1,2})(,\\s+(\\d{4}))?");
+            Matcher matcher2 = pattern2.matcher(fragment);
+            if (matcher2.matches()) {
+                String endMonth = matcher2.group(1);
+                String endDay = matcher2.group(2);
+                String year = matcher2.group(4);
+                if (year == null) {
+                    year = defaultYear;
+                }
+                String endDateStr = endDay + " " + endMonth.substring(0, 3) + " " + year;
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
+                LocalDate endDate = LocalDate.parse(endDateStr, formatter);
+                return DateMonthOrYear.of(endDate);
+            }
+        }
+        return null;
+    }
+
+    private FieldworkPeriod parseFieldworkPeriod(final String fragment, final String defaultYear) {
         Pattern pattern =
                 Pattern.compile("((\\d{1,2})(\\s+([A-Za-z]+))?\\s*[–-]\\s*)?(\\d{1,2})\\s+([A-Za-z]+)(\\s+(\\d{4}))?");
         Matcher matcher = pattern.matcher(fragment);
