@@ -346,8 +346,8 @@ public final class CommandLineInterface {
                             i = headerStart;
                         } else {
                             int headerEnd = findFirstOccurrenceOfAHeaderEnd(page, headerStart);
-                            String header = page.substring(headerStart, headerEnd);
-                            if (header.toLowerCase().contains("opinion polls")) {
+                            String header = page.substring(headerStart, headerEnd).toLowerCase();
+                            if (header.contains("opinion polling") || header.contains("opinion polls")) {
                                 Laconic.LOGGER.logError("Opinion polls section exists.", headerToken);
                                 opinionPollsHeaderFound = true;
                             }
