@@ -4,6 +4,7 @@ public class TableConfiguration {
     private ColumnConfiguration[] columns;
     private Aliases[] commissionerAliases;
     private Integer defaultYear;
+    private DefinedAlliance[] definedAlliances;
     private String[] excludedPollingFirms;
     private Integer footRows;
     private Boolean firstLineOfResultsOnly;
@@ -27,6 +28,10 @@ public class TableConfiguration {
 
     public Integer getDefaultYear() {
         return defaultYear;
+    }
+
+    public DefinedAlliance[] getDefinedAlliances() {
+        return definedAlliances;
     }
 
     public String[] getExcludedPollingFirms() {
@@ -87,6 +92,10 @@ public class TableConfiguration {
 
     public void setDefaultYear(final Integer defaultYear) {
         this.defaultYear = defaultYear;
+    }
+
+    public void setDefinedAlliances(final DefinedAlliance[] definedAlliances) {
+        this.definedAlliances = definedAlliances;
     }
 
     public void setExcludedPollingFirms(final String[] excludedPollingFirms) {

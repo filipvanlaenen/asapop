@@ -13,15 +13,18 @@ import net.filipvanlaenen.asapop.exporter.RopfExporter;
 import net.filipvanlaenen.asapop.model.DateMonthOrYear;
 import net.filipvanlaenen.asapop.model.ElectoralList;
 import net.filipvanlaenen.asapop.parser.RichOpinionPollsFile;
-import net.filipvanlaenen.asapop.yaml.scrapeconfiguration.ColumnConfiguration;
 import net.filipvanlaenen.asapop.yaml.scrapeconfiguration.Aliases;
+import net.filipvanlaenen.asapop.yaml.scrapeconfiguration.ColumnConfiguration;
+import net.filipvanlaenen.asapop.yaml.scrapeconfiguration.DefinedAlliance;
 import net.filipvanlaenen.asapop.yaml.scrapeconfiguration.TableConfiguration;
 import net.filipvanlaenen.kolektoj.Collection;
 import net.filipvanlaenen.kolektoj.Map;
+import net.filipvanlaenen.kolektoj.ModifiableCollection;
 import net.filipvanlaenen.kolektoj.Map.Entry;
 import net.filipvanlaenen.kolektoj.ModifiableMap;
 import net.filipvanlaenen.kolektoj.ModifiableOrderedCollection;
 import net.filipvanlaenen.kolektoj.OrderedCollection;
+import net.filipvanlaenen.kolektoj.ValueCollection;
 import net.filipvanlaenen.kolektoj.collectors.Collectors;
 import net.filipvanlaenen.kolektoj.hash.HashCollection;
 import net.filipvanlaenen.laconic.Laconic;
@@ -280,6 +283,17 @@ public class Scraper {
                 }
             }
         }
+        ModifiableMap<ValueCollection<String>, String> definedAlliances = ModifiableMap.empty();
+        if (tableConfiguration.getDefinedAlliances() != null) {
+            DefinedAlliance[] alliances = tableConfiguration.getDefinedAlliances();
+            for (DefinedAlliance alliance : alliances) {
+                String allianceKey = alliance.getAllianceKey();
+                definedAlliances.add(ValueCollection.of(alliance.getComponentKeys()), allianceKey);
+                for (String i : allianceKey.split("\\+")) {
+                    ids.add(ElectoralList.get(i));
+                }
+            }
+        }
         java.util.Map<String, String> idsToKeysMap = RopfExporter.calculateIdsToKeys(ids, false);
         Integer defaultYear = tableConfiguration.getDefaultYear();
         boolean firstLineOfResultsOnly = Boolean.TRUE == tableConfiguration.getFirstLineOfResultsOnly();
@@ -303,6 +317,7 @@ public class Scraper {
                 int j = 0;
                 int remainingColSpan = 0;
                 String lastKey = null;
+                ModifiableCollection<String> allIds = ModifiableCollection.empty();
                 for (ColumnConfiguration cc : columns) {
                     Token parseCellToken =
                             Laconic.LOGGER.logMessage(parseRowToken, "Parsing the cell at position %d.", j + 1);
@@ -410,16 +425,30 @@ public class Scraper {
                         allResultValuesIdentical = cell == lastResultValueCell;
                         if (remainingColSpan > 0) {
                             if (!cell.isEmpty()) {
-                                String key = RopfExporter.asKeysString(idsToKeysMap,
-                                        ElectoralList.get(Set.of(cc.getResultKeys().split("\\+"))));
+                                String[] theseIds = cc.getResultKeys().split("\\+");
+                                String key =
+                                        RopfExporter.asKeysString(idsToKeysMap, ElectoralList.get(Set.of(theseIds)));
+                                for (String id : theseIds) {
+                                    allIds.add(id);
+                                }
                                 String result = results.remove(lastKey);
-                                lastKey = lastKey + "+" + key;
+                                ValueCollection<String> vid = ValueCollection.of(allIds);
+                                if (definedAlliances.containsKey(vid)) {
+                                    lastKey = RopfExporter.asKeysString(idsToKeysMap,
+                                            ElectoralList.get(Set.of(definedAlliances.get(vid).split("\\+"))));
+
+                                } else {
+                                    lastKey = lastKey + "+" + key;
+                                }
                                 results.add(lastKey, result);
                             }
                             remainingColSpan--;
                         } else if (!cell.isEmpty()) {
-                            lastKey = RopfExporter.asKeysString(idsToKeysMap,
-                                    ElectoralList.get(Set.of(cc.getResultKeys().split("\\+"))));
+                            String[] theseIds = cc.getResultKeys().split("\\+");
+                            lastKey = RopfExporter.asKeysString(idsToKeysMap, ElectoralList.get(Set.of(theseIds)));
+                            for (String id : theseIds) {
+                                allIds.add(id);
+                            }
                             String resultValue = firstLineOfResultsOnly ? cell.getFirstLineOfDisplayText()
                                     : cell.getFlatDisplayText();
                             resultValue = resultValue.replace("%", "");
@@ -430,10 +459,11 @@ public class Scraper {
                         }
                         if (remainingColSpan == 0) {
                             lastKey = null;
+                            allIds = ModifiableCollection.empty();
                         }
                     } else if ("other".equals(columnType)) {
                         if (!cell.isEmpty()) {
-                            other = cell.getFlatDisplayText();
+                            other = cell.getFlatDisplayText().replace("%", "");
                         }
                     } else if ("noResponses".equals(columnType)) {
                         if (!cell.isEmpty()) {
