@@ -422,7 +422,7 @@ public class Scraper {
                                     ElectoralList.get(Set.of(cc.getResultKeys().split("\\+"))));
                             String resultValue = firstLineOfResultsOnly ? cell.getFirstLineOfDisplayText()
                                     : cell.getFlatDisplayText();
-                            resultValue.replace("%", "");
+                            resultValue = resultValue.replace("%", "");
                             if (!"?".equals(resultValue)) {
                                 results.add(lastKey, resultValue);
                                 remainingColSpan = cell.getColspan() - 1;
@@ -451,12 +451,12 @@ public class Scraper {
                     }
                     j++;
                 }
-                if (!allResultValuesIdentical && pollingFirm != null && !pollingFirm.isBlank() && endDate != null) {
+                if (!allResultValuesIdentical && !results.isEmpty() && pollingFirm != null && !pollingFirm.isBlank()
+                        && endDate != null) {
                     PollKey pk = new PollKey(pollingFirm, endDate);
                     if (!excludedPollingFirms.contains(pollingFirm) && !unreconciledPolls.contains(pk)
                             && !currentPolls.contains(pk)) {
-                        unmatched++;
-                        unmatchedPolls += "\n  •PF: " + pollingFirm
+                        String unmatchedPoll = "•PF: " + pollingFirm
                                 + (commissioner == null ? "" : " •C: " + commissioner)
                                 + (startDate == null ? "" : " •FS: " + startDate) + " •FE: " + endDate + " •SC: "
                                 + tableConfiguration.getScope() + (sampleSize == null ? "" : " •SS: " + sampleSize)
@@ -465,6 +465,10 @@ public class Scraper {
                                         java.util.stream.Collectors.joining())
                                 + (other == null ? "" : " •O: " + other)
                                 + (noResponses == null ? "" : " •N: " + noResponses);
+                        if (!unmatchedPolls.contains(unmatchedPoll)) {
+                            unmatchedPolls += "\n  " + unmatchedPoll;
+                            unmatched++;
+                        }
                     }
                 }
             }
