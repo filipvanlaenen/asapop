@@ -566,7 +566,10 @@ public class Scraper {
     private FieldworkPeriod parseFieldworkPeriod(final String fragment, final String defaultYear) {
         Pattern pattern =
                 Pattern.compile("((\\d{1,2})(\\s+([A-Za-z]+))?\\s*[–-]\\s*)?(\\d{1,2})\\s+([A-Za-z]+)(\\s+(\\d{4}))?");
-        Matcher matcher = pattern.matcher(fragment);
+        String text = fragment.replaceAll("[–-]\\s*\\d{1,2}\\s+&\\s+\\d{1,2}\\s*[–-]", "–").replaceAll(
+                "(\\d{1,2})\\s*[–-]\\s*\\d{1,2}\\s+([A-Za-z]+)\\s*;\\s*\\d{1,2}\\s*[–-]\\s*(\\d{1,2})\\s+([A-Za-z]+)",
+                "$1 $2–$3 $4");
+        Matcher matcher = pattern.matcher(text);
         if (matcher.matches()) {
             String startDay = matcher.group(2);
             String startMonth = matcher.group(4);
@@ -603,7 +606,7 @@ public class Scraper {
                 LocalDate endDate = LocalDate.parse(endDateStr, formatter);
                 return new FieldworkPeriod(null, DateMonthOrYear.of(endDate));
             } else {
-                String text = fragment.replaceAll("Mid[–\\- ]", "").replaceAll("Late[–\\- ]", "");
+                text = fragment.replaceAll("Mid[–\\- ]", "").replaceAll("Late[–\\- ]", "");
                 Pattern monthPattern =
                         Pattern.compile("((([A-Za-z]+)(\\s+(\\d{4}))?)?\\s*[–-]\\s*)?([A-Za-z]+)(\\s+(\\d{4}))?");
                 Matcher monthMatcher = monthPattern.matcher(text);
