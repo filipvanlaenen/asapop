@@ -18,8 +18,8 @@ public final class ElectoralListsLine extends Line {
      * The pattern to match an electoral list line.
      */
     private static final Pattern ELECTORAL_LISTS_PATTERN = Pattern.compile("^\\s*" + ELECTORAL_LIST_KEY_PATTERN + "(\\+"
-            + ELECTORAL_LIST_KEY_PATTERN + ")+" + KEY_VALUE_SEPARATOR_PATTERN + "\\s*" + ELECTORAL_LIST_ID_PATTERN
-            + "(\\s+" + METADATA_MARKER_PATTERN + METADATA_KEY_PATTERN + KEY_VALUE_SEPARATOR_PATTERN + ".+?)+$");
+            + ELECTORAL_LIST_KEY_PATTERN + ")+" + KEY_VALUE_SEPARATOR_PATTERN + "\\s*(" + ELECTORAL_LIST_ID_PATTERN
+            + ")?(\\s+" + METADATA_MARKER_PATTERN + METADATA_KEY_PATTERN + KEY_VALUE_SEPARATOR_PATTERN + ".+?)+$");
 
     /**
      * Constructor taking the content of the line as its parameter.
