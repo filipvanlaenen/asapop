@@ -1,6 +1,7 @@
 package net.filipvanlaenen.asapop.yaml.scrapeconfiguration;
 
 public class TableConfiguration {
+    private Aliases[] aliases;
     private ColumnConfiguration[] columns;
     private Aliases[] commissionerAliases;
     private Integer defaultYear;
@@ -13,7 +14,7 @@ public class TableConfiguration {
     private String h4Content;
     private String h5Content;
     private Integer headRows;
-    private Aliases[] aliases;
+    private MappedArea[] mappedAreas;
     private String scope;
     private Integer tableIndex;
     private UnreconciledPoll[] unreconciledPoll;
@@ -64,6 +65,10 @@ public class TableConfiguration {
 
     public Integer getHeadRows() {
         return headRows;
+    }
+
+    public MappedArea[] getMappedAreas() {
+        return mappedAreas;
     }
 
     public Aliases[] getPollingFirmAliases() {
@@ -128,6 +133,10 @@ public class TableConfiguration {
 
     public void setHeadRows(final Integer headRows) {
         this.headRows = headRows;
+    }
+
+    public void setMappedAreas(final MappedArea[] mappedAreas) {
+        this.mappedAreas = mappedAreas;
     }
 
     public void setPollingFirmAliases(final Aliases[] pollingFirmAliases) {

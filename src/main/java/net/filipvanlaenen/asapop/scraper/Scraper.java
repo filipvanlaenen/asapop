@@ -16,6 +16,7 @@ import net.filipvanlaenen.asapop.parser.RichOpinionPollsFile;
 import net.filipvanlaenen.asapop.yaml.scrapeconfiguration.Aliases;
 import net.filipvanlaenen.asapop.yaml.scrapeconfiguration.ColumnConfiguration;
 import net.filipvanlaenen.asapop.yaml.scrapeconfiguration.DefinedAlliance;
+import net.filipvanlaenen.asapop.yaml.scrapeconfiguration.MappedArea;
 import net.filipvanlaenen.asapop.yaml.scrapeconfiguration.TableConfiguration;
 import net.filipvanlaenen.kolektoj.Collection;
 import net.filipvanlaenen.kolektoj.Map;
@@ -249,6 +250,13 @@ public class Scraper {
                 }
             }
         }
+        ModifiableMap<String, String> areasMap = ModifiableMap.empty();
+        if (tableConfiguration.getMappedAreas() != null) {
+            MappedArea[] mappedAreas = tableConfiguration.getMappedAreas();
+            for (MappedArea a : mappedAreas) {
+                areasMap.add(a.getSource(), a.getTarget());
+            }
+        }
         Integer headRows = tableConfiguration.getHeadRows();
         int firstRow = headRows == null ? 0 : headRows;
         Integer footRows = tableConfiguration.getFootRows();
@@ -313,6 +321,7 @@ public class Scraper {
                 String other = null;
                 String sampleSize = null;
                 String excluded = null;
+                String area = null;
                 ModifiableMap<String, String> results = ModifiableMap.empty();
                 int j = 0;
                 int remainingColSpan = 0;
@@ -336,8 +345,8 @@ public class Scraper {
                         String pollingFirmAndCommissioner = cell.getFlatDisplayText();
                         if (pollingFirmAndCommissioner.contains(cc.getSeparator())) {
                             String[] r = pollingFirmAndCommissioner.split(Pattern.quote(cc.getSeparator()));
-                            pollingFirm = r[0];
-                            commissioner = r[1];
+                            pollingFirm = r[0].trim();
+                            commissioner = r[1].trim();
                         } else {
                             pollingFirm = pollingFirmAndCommissioner;
                         }
@@ -357,8 +366,8 @@ public class Scraper {
                         String commissionerAndPollingFirm = cell.getFlatDisplayText();
                         if (commissionerAndPollingFirm.contains(cc.getSeparator())) {
                             String[] r = commissionerAndPollingFirm.split(Pattern.quote(cc.getSeparator()));
-                            commissioner = r[0];
-                            pollingFirm = r[1];
+                            commissioner = r[0].trim();
+                            pollingFirm = r[1].trim();
                         } else {
                             pollingFirm = commissionerAndPollingFirm;
                         }
@@ -418,6 +427,16 @@ public class Scraper {
                     } else if ("sampleSize".equals(columnType)) {
                         if (!cell.isEmpty()) {
                             sampleSize = cell.getFlatDisplayText().replaceAll(",", "").replaceAll("\\.", "");
+                        }
+                    } else if ("area".equals(columnType)) {
+                        if (!cell.isEmpty()) {
+                            area = cell.getFlatDisplayText();
+                            Laconic.LOGGER.logMessage("Found the (source) code “%s” for the area.", area,
+                                    parseCellToken);
+                            if (areasMap.containsKey(area)) {
+                                area = areasMap.get(area);
+                                Laconic.LOGGER.logMessage("Converted the area code to “%s”.", area, parseCellToken);
+                            }
                         }
                     } else if ("excluded".equals(columnType)) {
                         if (!cell.isEmpty()) {
@@ -503,7 +522,8 @@ public class Scraper {
                         String unmatchedPoll = "•PF: " + pollingFirm
                                 + (commissioner == null ? "" : " •C: " + commissioner)
                                 + (startDate == null ? "" : " •FS: " + startDate) + " •FE: " + endDate + " •SC: "
-                                + tableConfiguration.getScope() + (sampleSize == null ? "" : " •SS: " + sampleSize)
+                                + tableConfiguration.getScope() + (area == null ? "" : " •A: " + area)
+                                + (sampleSize == null ? "" : " •SS: " + sampleSize)
                                 + (excluded == null ? "" : " •EX: " + excluded)
                                 + results.stream().map(e -> " " + e.key() + ": " + e.value()).collect(
                                         java.util.stream.Collectors.joining())
