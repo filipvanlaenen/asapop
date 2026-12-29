@@ -584,8 +584,8 @@ public class Scraper {
     }
 
     private FieldworkPeriod parseFieldworkPeriod(final String fragment, final String defaultYear) {
-        Pattern pattern =
-                Pattern.compile("((\\d{1,2})(\\s+([A-Za-z]+))?\\s*[–-]\\s*)?(\\d{1,2})\\s+([A-Za-z]+)(\\s+(\\d{4}))?");
+        Pattern pattern = Pattern.compile(
+                "((\\d{1,2})(\\s+([A-Za-z]+(\\s+(\\d{4}))?))?\\s*[–-]\\s*)?(\\d{1,2})\\s+([A-Za-z]+)(\\s+(\\d{4}))?");
         String text = fragment.replaceAll("[–-]\\s*\\d{1,2}\\s+&\\s+\\d{1,2}\\s*[–-]", "–").replaceAll(
                 "(\\d{1,2})\\s*[–-]\\s*\\d{1,2}\\s+([A-Za-z]+)\\s*;\\s*\\d{1,2}\\s*[–-]\\s*(\\d{1,2})\\s+([A-Za-z]+)",
                 "$1 $2–$3 $4");
@@ -593,9 +593,10 @@ public class Scraper {
         if (matcher.matches()) {
             String startDay = matcher.group(2);
             String startMonth = matcher.group(4);
-            String endDay = matcher.group(5);
-            String endMonth = matcher.group(6);
-            String year = matcher.group(8);
+            String startYear = matcher.group(6);
+            String endDay = matcher.group(7);
+            String endMonth = matcher.group(8);
+            String year = matcher.group(10);
             if (startDay == null) {
                 startDay = endDay;
             }
@@ -605,7 +606,10 @@ public class Scraper {
             if (year == null) {
                 year = defaultYear;
             }
-            String startDateStr = startDay + " " + startMonth.substring(0, 3) + " " + year;
+            if (startYear == null) {
+                startYear = year;
+            }
+            String startDateStr = startDay + " " + startMonth.substring(0, 3) + " " + startYear;
             String endDateStr = endDay + " " + endMonth.substring(0, 3) + " " + year;
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
             LocalDate startDate = LocalDate.parse(startDateStr, formatter);
