@@ -589,6 +589,7 @@ public class Scraper {
         String text = fragment.replaceAll("[–-]\\s*\\d{1,2}\\s+&\\s+\\d{1,2}\\s*[–-]", "–").replaceAll(
                 "(\\d{1,2})\\s*[–-]\\s*\\d{1,2}\\s+([A-Za-z]+)\\s*;\\s*\\d{1,2}\\s*[–-]\\s*(\\d{1,2})\\s+([A-Za-z]+)",
                 "$1 $2–$3 $4");
+        text = text.replaceAll("[Cc]\\. ", "");
         Matcher matcher = pattern.matcher(text);
         if (matcher.matches()) {
             String startDay = matcher.group(2);
