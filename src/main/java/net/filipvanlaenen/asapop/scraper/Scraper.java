@@ -630,7 +630,8 @@ public class Scraper {
                 LocalDate endDate = LocalDate.parse(endDateStr, formatter);
                 return new FieldworkPeriod(null, DateMonthOrYear.of(endDate));
             } else {
-                text = fragment.replaceAll("Mid[–\\- ]", "").replaceAll("Late[–\\- ]", "");
+                text = fragment.replaceAll("[Ee]arly[–\\- ]", "").replaceAll("[Mm]id[–\\- ]", "")
+                        .replaceAll("[Ll]ate[–\\- ]", "");
                 Pattern monthPattern =
                         Pattern.compile("((([A-Za-z]+)(\\s+(\\d{4}))?)?\\s*[–-]\\s*)?([A-Za-z]+)(\\s+(\\d{4}))?");
                 Matcher monthMatcher = monthPattern.matcher(text);
